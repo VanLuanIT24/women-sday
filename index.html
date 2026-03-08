@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>💖 Dành Riêng Cho Em</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Quicksand:wght@300;400;500;600;700&family=Great+Vibes&display=swap');
+
+  :root {
+    --pink-soft: #fce4ec;
+    --pink-light: #f8bbd0;
+    --pink-medium: #f48fb1;
+    --pink-deep: #ec407a;
+    --pink-dark: #c2185b;
+    --pink-glow: rgba(236, 64, 122, 0.4);
+    --bg-dark: #0d0d1a;
+    --bg-night: #0a0a2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    overflow: hidden;
+    background: var(--bg-dark);
+    font-family: 'Quicksand', sans-serif;
+    color: #fff;
+    width: 100vw;
+    height: 100vh;
+    cursor: default;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(236,64,122,0.3); border-radius: 4px; }
+
+  /* ======================== GLOBAL ======================== */
+  .scene {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.4s ease;
+    z-index: 1;
+    padding: 0;
+    text-align: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .scene.center-content {
+    justify-content: center;
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 10;
+  }
+
+  @keyframes photoDrop {
+    0%{
+      opacity:0;
+      transform:translateY(-200px) scale(0.5) rotate(-20deg);
+    }
+    70%{
+      transform:translateY(10px) scale(1.05) rotate(5deg);
+    }
+    100%{
+      opacity:1;
+      transform:translateY(0) scale(1) rotate(0deg);
+    }
+  }
+
+  .polaroid.visible{
+    animation: photoDrop 1.4s cubic-bezier(.22,1,.36,1);
+  }
+
+  /* Canvas layers */
+  #particleCanvas, #petalCanvas, #starCanvas, #heartCanvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ======================== TYPOGRAPHY ======================== */
+  .typing-text {
+    font-size: clamp(1rem, 3.5vw, 1.45rem);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    line-height: 1.9;
+    min-height: 60px;
+    white-space: pre-wrap;
+    max-width: 600px;
+    text-shadow: 0 0 20px rgba(255,182,193,0.25);
+  }
+
+  .fade-text {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+    font-size: clamp(1rem, 3.2vw, 1.3rem);
+    line-height: 2;
+    font-weight: 300;
+    margin: 3px 0;
+    letter-spacing: 0.3px;
+  }
+  .fade-text.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .big-text {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-shadow: 0 0 40px rgba(236,64,122,0.45), 0 0 80px rgba(236,64,122,0.15);
+  }
+  .big-text.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .cursor-blink::after {
+    content: '|'; animation: blink 0.7s infinite; margin-left: 2px; font-weight: 100;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ======================== BUTTONS ======================== */
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-family: 'Quicksand', sans-serif;
+    font-size: clamp(0.92rem, 2.8vw, 1.08rem);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    transform: translateY(20px);
+    margin: 8px;
+    z-index: 20;
+    position: relative;
+  }
+  .btn.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .btn:hover {
+    background: rgba(236,64,122,0.18);
+    border-color: rgba(236,64,122,0.5);
+    transform: translateY(-3px) !important;
+    box-shadow: 0 8px 30px rgba(236,64,122,0.2);
+  }
+  .btn:active { transform: scale(0.95) !important; }
+
+  .btn-pink {
+    background: linear-gradient(135deg, #f48fb1, #ec407a);
+    border: none;
+    box-shadow: 0 4px 24px rgba(236,64,122,0.3);
+  }
+  .btn-pink:hover {
+    background: linear-gradient(135deg, #ec407a, #d81b60);
+    box-shadow: 0 8px 40px rgba(236,64,122,0.4);
+  }
+  .btn-dark {
+    color: #6a2c4a;
+    border-color: rgba(106,44,74,0.2);
+  }
+  .btn-dark:hover {
+    background: rgba(236,64,122,0.1);
+    border-color: rgba(236,64,122,0.4);
+  }
+
+  /* ======================== SCENE CONTENT WRAPPER ======================== */
+  .scene-content {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100vh;
+    padding: 60px 24px;
+    width: 100%;
+  }
+
+  /* ======================== SCENE 0 — STARRY INTRO ======================== */
+  #scene0 {
+    background: linear-gradient(to bottom, #070720, #0d0d30, #0a0a2e);
+    justify-content: center;
+  }
+
+  /* ======================== SCENE 1 ======================== */
+  #scene1 {
+    background: radial-gradient(ellipse at center, #1a0f20 0%, #0d0d1a 70%);
+    justify-content: center;
+  }
+
+  /* ======================== SCENE 2 ======================== */
+  #scene2 {
+    background: linear-gradient(135deg, #fff0f5, #fce4ec, #fff5f8);
+    color: #5d2a42;
+  }
+  #scene2 .big-text {
+    color: #c2185b;
+    text-shadow: 0 0 40px rgba(194,24,91,0.2), 0 0 80px rgba(194,24,91,0.08);
+  }
+
+  /* ======================== SCENE 3 ======================== */
+  #scene3 {
+    background: linear-gradient(to bottom, #0a0a2e, #111140, #0d0d3a);
+  }
+
+  /* ======================== SCENE 4 ======================== */
+  #scene4 {
+    background: linear-gradient(135deg, #1a1028, #161630);
+  }
+
+  /* ======================== SCENE 5 ======================== */
+  #scene5 {
+    background: linear-gradient(135deg, #fff5f8, #fce4ec, #fef0f5);
+    color: #5d2a42;
+  }
+
+  /* ======================== SCENE 6 — CLIMAX ======================== */
+  #scene6 {
+    background: radial-gradient(ellipse at center, #1a0a20 0%, #000 70%);
+    justify-content: center;
+  }
+
+  /* ======================== SCENE 7 — PHOTO GALLERY ======================== */
+  #scene7 {
+    background: linear-gradient(135deg, #fff0f5, #fce4ec, #fff5f8, #fef0f5);
+    color: #4a2040;
+    justify-content: center;
+  }
+  .photo-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    max-width: 600px;
+    width: 90vw;
+    margin: 20px 0;
+    perspective: 1000px;
+  }
+  .polaroid {
+    background: #fff;
+    padding: 10px 10px 36px 10px;
+    border-radius: 4px;
+    box-shadow: 0 6px 28px rgba(0,0,0,0.12), 0 2px 10px rgba(194,24,91,0.08);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+    cursor: default;
+    position: relative;
+  }
+  .polaroid.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .polaroid:nth-child(1) { transform: translateY(0) rotate(-3deg); }
+  .polaroid:nth-child(2) { transform: translateY(0) rotate(2deg); }
+  .polaroid:nth-child(3) { transform: translateY(0) rotate(-1.5deg); }
+  .polaroid:nth-child(4) { transform: translateY(0) rotate(3deg); }
+  .polaroid:nth-child(5) { transform: translateY(0) rotate(-2deg); }
+  .polaroid.visible:nth-child(1) { transform: translateY(0) rotate(-3deg) scale(1); }
+  .polaroid.visible:nth-child(2) { transform: translateY(0) rotate(2deg) scale(1); }
+  .polaroid.visible:nth-child(3) { transform: translateY(0) rotate(-1.5deg) scale(1); }
+  .polaroid.visible:nth-child(4) { transform: translateY(0) rotate(3deg) scale(1); }
+  .polaroid.visible:nth-child(5) { transform: translateY(0) rotate(-2deg) scale(1); }
+  .polaroid:hover {
+    transform: translateY(-8px) rotate(0deg) scale(1.05) !important;
+    box-shadow: 0 14px 40px rgba(194,24,91,0.18), 0 4px 16px rgba(0,0,0,0.1);
+    z-index: 2;
+  }
+  .polaroid:hover::after {
+    content: "💖";
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 18px;
+    animation: heartPop 0.6s ease;
+  }
+  @keyframes heartPop {
+    0%{transform:scale(0)}
+    80%{transform:scale(1.4)}
+    100%{transform:scale(1)}
+  }
+  .polaroid img {
+    width: clamp(100px, 22vw, 150px);
+    height: clamp(100px, 22vw, 150px);
+    object-fit: cover;
+    border-radius: 2px;
+    display: block;
+  }
+  .polaroid .caption {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
+    color: #888;
+    text-align: center;
+    margin-top: 8px;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .memory-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    color: #c2185b;
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px rgba(194,24,91,0.12);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .memory-title.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ======================== SCENE 8 — WISHES ======================== */
+  #scene8 {
+    background: linear-gradient(135deg, #fff0f5, #fce4ec, #f8e8f0, #fff5f8);
+    color: #4a2040;
+  }
+
+  /* ======================== SCENE 9 ======================== */
+  #scene9 {
+    background: linear-gradient(to bottom, #0d0d1a, #1a0f25);
+  }
+
+  /* ======================== SCENE 10 — MINI GAME ======================== */
+  #scene10 {
+    background: linear-gradient(135deg, #1a0f25, #0d0d2a);
+    justify-content: center;
+  }
+  #miniGameArea {
+    position: relative;
+    width: 80vw; height: 45vh;
+    max-width: 460px;
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.03);
+    margin-top: 16px;
+  }
+  #catchHeart {
+    position: absolute;
+    font-size: 34px;
+    cursor: pointer;
+    transition: left 0.45s ease, top 0.45s ease;
+    filter: drop-shadow(0 0 14px rgba(236,64,122,0.5));
+    user-select: none; -webkit-user-select: none;
+  }
+  #catchHeart:hover { transform: scale(1.3); }
+  .catch-msg {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(1rem, 3.2vw, 1.4rem);
+    text-align: center; line-height: 2;
+    opacity: 0; transition: opacity 0.8s ease;
+    pointer-events: none; padding: 20px;
+  }
+  .catch-msg.visible { opacity: 1; }
+
+  /* ======================== SCENE 11 — TIMELINE ======================== */
+  #scene11 {
+    background: linear-gradient(to bottom, #0a0a2e, #0d1025);
+    justify-content: center;
+  }
+  .timeline {
+    display: flex; flex-direction: column;
+    position: relative;
+    max-width: 380px; width: 90vw;
+    margin-top: 20px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 17px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(236,64,122,0.2), rgba(236,64,122,0.5), rgba(236,64,122,0.2));
+  }
+  .timeline-item {
+    display: flex; align-items: flex-start;
+    gap: 14px; padding: 14px 0;
+    opacity: 0; transform: translateX(-20px);
+    transition: all 0.8s ease;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  .timeline-dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #f48fb1, #ec407a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(236,64,122,0.35);
+    z-index: 1;
+  }
+  .timeline-content { text-align: left; line-height: 1.6; }
+  .timeline-content .date {
+    font-size: 0.78rem; opacity: 0.55;
+    margin-bottom: 3px; letter-spacing: 1px;
+  }
+  .timeline-content .desc {
+    font-size: clamp(0.88rem, 2.8vw, 1.02rem);
+    font-weight: 300;
+  }
+
+  /* ======================== SCENE 12 ======================== */
+  #scene12 {
+    background: linear-gradient(135deg, #fff0f5, #fce4ec);
+    color: #5d2a42;
+  }
+
+  /* ======================== SCENE 14 — SECRET ======================== */
+  #scene14 {
+    background: radial-gradient(ellipse at center, #1a0a20 0%, #000 70%);
+    justify-content: center;
+  }
+
+  /* ======================== GIFT BOX ======================== */
+  .gift-box-btn {
+    transition: all 0.3s ease;
+    animation: giftShake 1s ease infinite;
+  }
+  @keyframes giftShake {
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    25%{transform:translateY(-3px) rotate(-3deg)}
+    75%{transform:translateY(-3px) rotate(3deg)}
+  }
+  .gift-box-btn:hover {
+    animation: none;
+    transform: scale(1.2) !important;
+  }
+
+  /* ======================== SCENE 13 — FINAL LETTER ======================== */
+  #scene13 {
+    background: linear-gradient(135deg, #fff5f8, #fef0f5, #fce4ec);
+    color: #4a2040;
+    justify-content: center;
+  }
+  .letter-box {
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: clamp(28px, 5vw, 48px);
+    max-width: 540px; width: 88vw;
+    box-shadow: 0 12px 60px rgba(194,24,91,0.1);
+    border: 1px solid rgba(236,64,122,0.12);
+    text-align: left; line-height: 2.1;
+    opacity: 0; transform: translateY(30px) scale(0.95);
+    transition: all 1.2s ease;
+  }
+  .letter-box.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .letter-box h2 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.4rem, 5vw, 1.9rem);
+    color: #c2185b;
+    margin-bottom: 18px; text-align: center;
+  }
+  .letter-box p {
+    font-size: clamp(0.92rem, 2.8vw, 1.05rem);
+    margin-bottom: 14px; color: #5d2a42;
+  }
+  .letter-box .sign {
+    text-align: right;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.2rem, 4vw, 1.5rem);
+    color: #ec407a; margin-top: 18px;
+  }
+
+  /* ======================== NAME HIGHLIGHT ======================== */
+  .name-highlight {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #ec407a, #f48fb1, #ec407a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 8px rgba(236,64,122,0.25));
+    display: inline-block;
+  }
+  .dark-bg .name-highlight {
+    background: linear-gradient(135deg, #f48fb1, #ffb7c5, #f48fb1);
+    -webkit-background-clip: text; background-clip: text;
+  }
+
+  /* ======================== HEART EXPLOSION ======================== */
+  .heart-explosion {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100; pointer-events: none;
+  }
+  .heart-explosion .heart-particle {
+    position: absolute;
+    animation: heartExplode 2.2s ease-out forwards;
+  }
+  @keyframes heartExplode {
+    0%{transform:translate(0,0) scale(0);opacity:1}
+    40%{opacity:1}
+    100%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:0}
+  }
+
+  /* ======================== HEART ZOOM ======================== */
+  .heart-zoom {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999; background: #000;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .heart-zoom.active { opacity: 1; pointer-events: auto; }
+  .heart-zoom .heart-shape {
+    font-size: 10px;
+    transition: font-size 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 0 60px rgba(236,64,122,0.6));
+  }
+  .heart-zoom .heart-shape.zoomed { font-size: 260px; }
+
+  /* ======================== FLOATING HEARTS ======================== */
+  .mini-heart {
+    position: fixed; pointer-events: none; z-index: 4;
+    animation: floatHeart 7s ease-in forwards; opacity: 0;
+  }
+  @keyframes floatHeart {
+    0%{opacity:0;transform:translateY(0) scale(0)}
+    8%{opacity:0.6;transform:translateY(-12px) scale(1)}
+    80%{opacity:0.35}
+    100%{opacity:0;transform:translateY(-100vh) scale(0.35) rotate(20deg)}
+  }
+
+  /* ======================== FALLING FLOWERS ======================== */
+  .flower {
+    position: fixed; top: -30px; pointer-events: none;
+    z-index: 4; animation: fall linear forwards; opacity: 0.65;
+  }
+  @keyframes fall {
+    0%{transform:translateY(0) rotate(0deg);opacity:0.65}
+    100%{transform:translateY(110vh) rotate(360deg);opacity:0}
+  }
+
+  /* ======================== BEAR COUPLE ======================== */
+  .bear-couple {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 1000;
+    font-size: 28px;
+    pointer-events: none;
+    animation: bearBounce 3s ease-in-out infinite;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.15));
+    line-height: 1;
+  }
+  .bear-couple .bear-heart {
+    font-size: 12px;
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bearHeartFloat 2s ease-in-out infinite;
+  }
+  @keyframes bearBounce {
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-5px)}
+  }
+  @keyframes bearHeartFloat {
+    0%,100%{opacity:0.6;transform:translateX(-50%) translateY(0) scale(0.8)}
+    50%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1.1)}
+  }
+
+  /* ======================== MINI SPARKLE BURST ======================== */
+  .sparkle-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99;
+  }
+  .sparkle-burst .sparkle {
+    position: absolute;
+    animation: sparkleFly 1.2s ease-out forwards;
+  }
+  @keyframes sparkleFly {
+    0%{transform:translate(0,0) scale(0);opacity:1}
+    50%{opacity:0.8}
+    100%{transform:translate(var(--sx),var(--sy)) scale(0.6);opacity:0}
+  }
+
+  /* ======================== AUDIO ======================== */
+  .audio-btn {
+    position: fixed; bottom: 18px; right: 18px;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    color: #fff; font-size: 17px;
+    cursor: pointer; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+  }
+  .audio-btn:hover {
+    background: rgba(236,64,122,0.2);
+    border-color: rgba(236,64,122,0.4);
+  }
+
+  .polaroid {
+    animation: photoFloat 1.2s ease forwards;
+  }
+
+  @keyframes photoFloat {
+    0%{
+      opacity:0;
+      transform:translateY(80px) scale(0.6) rotate(-10deg);
+    }
+    100%{
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+  }
+
+  /* ======================== PROGRESS ======================== */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, #f48fb1, #ec407a, #f06292);
+    z-index: 1000; transition: width 0.6s ease;
+    box-shadow: 0 0 10px rgba(236,64,122,0.4);
+  }
+
+  /* ======================== NAV DOTS ======================== */
+  .nav-dots {
+    position: fixed; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .nav-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: transparent; cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .nav-dot.active {
+    background: #ec407a; border-color: #ec407a;
+    box-shadow: 0 0 8px rgba(236,64,122,0.45);
+    transform: scale(1.4);
+  }
+
+  /* ======================== PRELOADER ======================== */
+  #preloader {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #0d0d1a, #1a0f20);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999; transition: opacity 1.2s ease;
+  }
+  #preloader .heart-loading { font-size: 42px; animation: heartBeat 1.2s infinite; }
+  #preloader p {
+    margin-top: 22px; font-size: 12px;
+    opacity: 0.45; letter-spacing: 3px; text-transform: uppercase;
+  }
+  @keyframes heartBeat {
+    0%,100%{transform:scale(1)} 15%{transform:scale(1.3)}
+    30%{transform:scale(1)} 45%{transform:scale(1.15)} 60%{transform:scale(1)}
+  }
+
+  /* ======================== RESPONSIVE ======================== */
+  @media (max-width: 600px) {
+    .nav-dots { right: 6px; gap: 5px; }
+    .nav-dot { width: 5px; height: 5px; }
+    .scene-content { padding: 50px 16px; }
+    .timeline-item { gap: 10px; }
+    .photo-gallery { gap: 12px; }
+    .polaroid { padding: 7px 7px 30px 7px; }
+    .polaroid img {
+      width: clamp(80px, 28vw, 120px);
+      height: clamp(80px, 28vw, 120px);
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="heart-loading">💖</div>
+  <p>Trang này chỉ dành riêng cho em ❤️</p>
+</div>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<!-- Nav Dots -->
+<div class="nav-dots" id="navDots"></div>
+
+<!-- Canvases -->
+<canvas id="particleCanvas"></canvas>
+<canvas id="petalCanvas"></canvas>
+<canvas id="starCanvas"></canvas>
+<canvas id="heartCanvas"></canvas>
+
+<!-- Heart Zoom Transition -->
+<div class="heart-zoom" id="heartZoom">
+  <div class="heart-shape">💖</div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 0 — BẦU TRỜI SAO INTRO ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene0">
+  <div class="fade-text" data-delay="500" style="font-size: clamp(1.2rem, 3.8vw, 1.65rem);">Có những cuộc gặp gỡ</div>
+  <div class="fade-text" data-delay="2200" style="font-size: clamp(1.2rem, 3.8vw, 1.65rem);">rất tình cờ ✨</div>
+  <div class="fade-text" data-delay="5000" style="font-size: clamp(1.2rem, 3.8vw, 1.65rem); margin-top: 22px;">Nhưng lại trở nên</div>
+  <div class="fade-text" data-delay="7200" style="font-size: clamp(1.3rem, 4vw, 1.75rem); font-weight: 500;">rất đặc biệt 💫</div>
+  <button class="btn" data-delay="9500" onclick="goScene(1)" style="margin-top: 40px;">Bắt đầu →</button>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 1 — LỜI MỞ ĐẦU CINEMATIC ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene1">
+  <div class="typing-text cursor-blink" id="typingText1"></div>
+  <div style="margin-top: 28px;">
+    <button class="btn btn-pink" id="btnOpen" onclick="openMessage()">💌 Mở thông điệp</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 2 — NGÀY ĐẶC BIỆT ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene2">
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Hôm nay...</div>
+    <div class="fade-text" data-delay="1500">là một ngày khá đặc biệt</div>
+    <div class="fade-text" data-delay="3000">Một ngày dành riêng</div>
+    <div class="fade-text" data-delay="4500">cho những cô gái tuyệt vời</div>
+    <div class="fade-text" data-delay="6000">những cô gái đáng yêu</div>
+    <div class="fade-text" data-delay="7500">và những cô gái khiến thế giới này<br>trở nên dịu dàng hơn 🌸</div>
+    <div class="fade-text" data-delay="9500">Nhưng trong tất cả những cô gái đó...</div>
+    <div class="fade-text" data-delay="11500">có một người</div>
+    <div class="fade-text" data-delay="13000">mà anh muốn gửi lời chúc đặc biệt nhất</div>
+    <div class="fade-text" data-delay="15000" id="nameReveal2">
+      <span class="name-highlight">Lê Anh Thư 🌸</span>
+    </div>
+    <div class="fade-text" data-delay="17500">Và nếu em đang đọc đến đây</div>
+    <div class="fade-text" data-delay="19000">thì anh muốn nói rằng</div>
+    <div class="fade-text" data-delay="20500" style="font-size: clamp(1.25rem, 4vw, 1.55rem); font-weight: 600;">đúng rồi...</div>
+    <div class="fade-text" data-delay="22000" style="font-size: clamp(1.25rem, 4vw, 1.55rem); font-weight: 600;">là em đó 👉💖</div>
+    <div class="big-text" data-delay="24000" style="margin-top: 20px;">Happy Women's Day ❤️</div>
+    <button class="btn btn-dark" data-delay="26500" onclick="goScene(3)" style="margin-top: 25px;">Tiếp tục →</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 3 — CUỘC GẶP TRONG GAME ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene3">
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Thế giới này rất lớn</div>
+    <div class="fade-text" data-delay="1500">Mỗi ngày có hàng triệu người online</div>
+    <div class="fade-text" data-delay="3000">Hàng ngàn trận game được tạo ra</div>
+    <div class="fade-text" data-delay="4500">Hàng triệu người lướt qua nhau</div>
+    <div class="fade-text" data-delay="6000">Và trong một ngày rất bình thường...</div>
+    <div class="fade-text" data-delay="7500">chúng ta lại tình cờ gặp nhau</div>
+    <div class="fade-text" data-delay="9000">Trong một trận ghép nhanh</div>
+    <div class="fade-text" data-delay="10500" style="font-size: clamp(1.15rem, 3.8vw, 1.4rem); font-weight: 500;">Game Liên Quân Mobile 🎮</div>
+    <div class="fade-text" data-delay="12500">Trong hàng ngàn trận đấu</div>
+    <div class="fade-text" data-delay="14000">giữa hàng triệu người chơi</div>
+    <div class="fade-text" data-delay="15500">anh lại gặp đúng em</div>
+    <div class="fade-text" data-delay="17000">Lúc đó anh chỉ nghĩ...</div>
+    <div class="fade-text" data-delay="18500">đó chỉ là một trận game bình thường</div>
+    <div class="fade-text" data-delay="20000">Nhưng có lẽ...</div>
+    <div class="fade-text" data-delay="21500" style="font-size: clamp(1.05rem, 3.5vw, 1.25rem);">đó lại là một sự trùng hợp khá thú vị 💫</div>
+    <button class="btn" data-delay="23500" onclick="goScene(4)" style="margin-top: 25px;">Tiếp tục →</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 4 — KHOẢNH KHẮC ZALO ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene4">
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Có một thời điểm anh nhớ rất rõ</div>
+    <div class="fade-text" data-delay="1800" style="font-family: 'Dancing Script', cursive; font-size: clamp(1.3rem, 4vw, 1.6rem);">20:00 – 02/03/2026</div>
+    <div class="fade-text" data-delay="3500">Đó là lúc chúng ta kết bạn Zalo 📱</div>
+    <div class="fade-text" data-delay="5500">Từ lúc đó<br>chúng ta bắt đầu nói chuyện nhiều hơn</div>
+    <div class="fade-text" data-delay="7500">Ban đầu chỉ là vài câu chào hỏi</div>
+    <div class="fade-text" data-delay="9000">Những câu chuyện rất bình thường</div>
+    <div class="fade-text" data-delay="10500">Nhưng không hiểu sao</div>
+    <div class="fade-text" data-delay="12000">càng nói chuyện<br>anh lại càng thấy em khá thú vị 😊</div>
+    <button class="btn" data-delay="14000" onclick="goScene(5)" style="margin-top: 25px;">Tiếp tục →</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 5 — ẤN TƯỢNG VỀ EM ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene5"> 
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Lúc đầu anh nghĩ...</div>
+    <div class="fade-text" data-delay="1500">em là một cô bé khá trẻ con</div>
+    <div class="fade-text" data-delay="3000">nhưng càng nói chuyện</div>
+    <div class="fade-text" data-delay="4500">anh lại nhận ra</div>
+    <div class="fade-text" data-delay="6000">sự trẻ con đó</div>
+    <div class="fade-text" data-delay="7500" style="font-size: clamp(1.25rem, 4vw, 1.45rem);">thật ra rất đáng yêu 🌸</div>
+    <div class="fade-text" data-delay="9000">Có những lúc em nói chuyện</div>
+    <div class="fade-text" data-delay="10500">rất dễ thương</div>
+    <div class="fade-text" data-delay="12000">Có những lúc em lại khá tinh nghịch</div>
+    <div class="fade-text" data-delay="13500">và đôi khi hơi ngây ngô một chút</div>
+    <div class="fade-text" data-delay="15000">Nhưng chính những điều nhỏ đó</div>
+    <div class="fade-text" data-delay="16500">lại khiến em trở nên rất đặc biệt</div>
+    <div class="fade-text" data-delay="18000" style="font-size: clamp(1.05rem, 3.5vw, 1.25rem);">và khiến anh cảm thấy<br>nói chuyện với em rất thoải mái</div>
+    <div class="fade-text" data-delay="20000" style="margin-top: 16px;">Thật ra...</div>
+    <div class="fade-text" data-delay="21500">anh cũng khá bất ngờ</div>
+    <div class="fade-text" data-delay="23000">vì chỉ từ một trận game rất bình thường</div>
+    <div class="fade-text" data-delay="24500">anh lại quen được một người</div>
+    <div class="fade-text" data-delay="26000" style="font-size: clamp(1.15rem, 3.8vw, 1.35rem);">
+      <span class="name-highlight">đáng yêu như em 🌸</span>
+    </div>
+    <button class="btn btn-dark" data-delay="28000" onclick="goScene(6)" style="margin-top: 25px;">Tiếp tục →</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 6 — CAO TRÀO ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene6">
+  <div class="fade-text" data-delay="0" style="font-size: clamp(1.25rem, 4vw, 1.7rem);">Điều anh thích nhất...</div>
+  <div class="fade-text" data-delay="2500" style="font-size: clamp(1.35rem, 4.5vw, 1.9rem); font-weight: 600;">Chính là...</div>
+  <div class="big-text" data-delay="4800" id="climaxText">Được nói chuyện với em ❤️</div>
+  <button class="btn btn-pink" data-delay="7500" onclick="goScene(7)" style="margin-top: 30px;">💖</button>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 7 — BỘ ẢNH KỶ NIỆM ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene7">
+  <div class="memory-title" data-delay="0">Một vài khoảnh khắc dễ thương của em 🌸</div>
+  <div class="photo-gallery">
+    <div class="polaroid" data-delay="800">
+      <img src="hinh1.jpg" alt="Ảnh 1" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect fill=%22%23fce4ec%22 width=%22150%22 height=%22150%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2230%22>📷</text></svg>'">
+      <div class="caption">💕</div>
+    </div>
+    <div class="polaroid" data-delay="1400">
+      <img src="hinh2.jpg" alt="Ảnh 2" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect fill=%22%23f8bbd0%22 width=%22150%22 height=%22150%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2230%22>📷</text></svg>'">
+      <div class="caption">🌸</div>
+    </div>
+    <div class="polaroid" data-delay="2000">
+      <img src="hinh3.jpg" alt="Ảnh 3" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect fill=%22%23fce4ec%22 width=%22150%22 height=%22150%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2２30%２２>📷</text></svg>'">
+      <div class="caption">✨</div>
+    </div>
+    <div class="polaroid" data-delay="2600">
+      <img src="hinh4.jpg" alt="Ảnh 4" onerror="this.src='data:image/svg+xml,<svg xmlns=%2２http://www.w3.org/２000/svg%２２ width=%２２150%２２ height=%２２150%２２><rect fill=%２２% twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty % twenty %twenty %>📷</text></svg>'">
+      <div class="caption">💖</div>
+    </div>
+    <div class="polaroid" data-delay="3200">
+      <img src="hinh5.jpg" alt="Ảnh 5" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22><rect fill=%22%23fce4ec%22 width=%22150%22 height=%22150%22/><text x=%2250%25%22 y=%2２50%25%22 dominant-baseline=%2２middle%２ text-anchor=%２middle%２ font-size=%２30%２>📷</text></svg>'">
+      <div class="caption">🌹</div>
+    </div>
+  </div>
+  <div class="fade-text" data-delay="4200" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem); margin-top: 12px;">Thật ra...</div>
+  <div class="fade-text" data-delay="5800" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem);">anh thấy em ngoài đời</div>
+  <div class="fade-text" data-delay="7200" style="font-size: clamp(1.3rem, 4.2vw, 1.55rem); font-weight: 600;">dễ thương hơn trong ảnh nhiều 🌸</div>
+  <button class="btn btn-dark" data-delay="9000" onclick="goScene(8)" style="margin-top: 20px;">Tiếp tục →</button>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 8 — LỜI CHÚC ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene8">
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Anh chúc em</div>
+    <div class="fade-text" data-delay="1200">luôn giữ được nụ cười dễ thương đó</div>
+    <div class="fade-text" data-delay="2400">nụ cười khiến mọi câu chuyện<br>trở nên vui vẻ hơn 😊</div>
+    <div class="fade-text" data-delay="3600">Anh chúc em luôn học thật tốt</div>
+    <div class="fade-text" data-delay="4800">có thật nhiều năng lượng<br>để vượt qua kỳ thi lớp 10 sắp tới 📚</div>
+    <div class="fade-text" data-delay="6000">Anh chúc em luôn tự tin<br>với chính bản thân mình</div>
+    <div class="fade-text" data-delay="7200">vì thật ra<br>em đã rất tuyệt rồi ✨</div>
+    <div class="fade-text" data-delay="8400">Anh chúc em<br>mỗi ngày đều vui vẻ hơn một chút</div>
+    <div class="fade-text" data-delay="9600">ít lo lắng hơn một chút</div>
+    <div class="fade-text" data-delay="10800">và hạnh phúc nhiều hơn một chút</div>
+    <div class="fade-text" data-delay="12000">Anh chúc em<br>luôn gặp những người tốt</div>
+    <div class="fade-text" data-delay="13200">những người thật lòng<br>và luôn trân trọng em 💖</div>
+    <div class="fade-text" data-delay="14400">Anh chúc em<br>ngày càng xinh đẹp hơn</div>
+    <div class="fade-text" data-delay="15600">nhưng vẫn giữ được<br>sự đáng yêu rất riêng của mình</div>
+    <div class="fade-text" data-delay="16800">Và quan trọng nhất</div>
+    <div class="fade-text" data-delay="18000" style="font-size: clamp(1.2rem, 4vw, 1.4rem);">anh chúc em luôn tin vào bản thân</div>
+    <div class="fade-text" data-delay="19500">vì anh tin rằng</div>
+    <div class="fade-text" data-delay="21000" style="font-size: clamp(1.2rem, 4vw, 1.4rem);">em sẽ làm được rất nhiều điều tuyệt vời 🌟</div>
+    <div class="fade-text" data-delay="22500" style="margin-top: 16px;">Và nếu một ngày nào đó<br>em cảm thấy mệt mỏi</div>
+    <div class="fade-text" data-delay="24000">thì hãy nhớ rằng</div>
+    <div class="fade-text" data-delay="25500" style="font-size: clamp(1.1rem, 3.8vw, 1.35rem);">vẫn có một người<br>luôn âm thầm cổ vũ cho em ❤️</div>
+    <button class="btn btn-dark" data-delay="27500" onclick="goScene(9)" style="margin-top: 25px;">Tiếp tục →</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 9 — MÓN QUÀ THẬT SỰ ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene9">
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Thật ra...</div>
+    <div class="fade-text" data-delay="1500">Anh cũng suy nghĩ khá lâu</div>
+    <div class="fade-text" data-delay="3000">không biết nên tặng em món quà gì</div>
+    <div class="fade-text" data-delay="4500">trong ngày 8/3 này</div>
+    <div class="fade-text" data-delay="6000">Một bó hoa? 💐</div>
+    <div class="fade-text" data-delay="7500">Một món quà dễ thương? 🧸</div>
+    <div class="fade-text" data-delay="9000">Hay một điều gì đó thật đặc biệt ✨</div>
+    <div class="fade-text" data-delay="10500">Nhưng rồi anh nhận ra</div>
+    <div class="fade-text" data-delay="12000">món quà lớn nhất</div>
+    <div class="fade-text" data-delay="13500">chính là việc</div>
+    <div class="fade-text" data-delay="15000" style="font-size: clamp(1.3rem, 4.5vw, 1.55rem);">anh đã gặp được em ❤️</div>
+    <button class="btn btn-pink" data-delay="17000" onclick="goScene(10)" style="margin-top: 25px;">Tiếp tục →</button>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 10 — MINI GAME ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene10">
+  <div class="fade-text visible" style="font-size: clamp(1.1rem, 3.5vw, 1.35rem); margin-bottom: 4px;">Mini game nhỏ 🎮</div>
+  <div class="fade-text visible" style="font-size: clamp(0.9rem, 2.8vw, 1rem); opacity: 0.6; margin-bottom: 12px;">Bắt được trái tim này nhé!</div>
+  <div id="miniGameArea">
+    <div id="catchHeart" onclick="catchTheHeart()">❤️</div>
+    <div class="catch-msg" id="catchMsg">
+      Bí mật là...<br><br>
+      <span style="font-size: clamp(1.15rem, 3.8vw, 1.4rem);">Anh rất thích nói chuyện với em ❤️</span>
+    </div>
+  </div>
+  <button class="btn" data-delay="0" onclick="goScene(11)" style="margin-top: 14px; opacity: 1; transform: none;">Tiếp tục →</button>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 11 — TIMELINE ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene11">
+  <div class="fade-text" data-delay="0" style="font-family: 'Dancing Script', cursive; font-size: clamp(1.4rem, 5vw, 1.9rem); margin-bottom: 18px;">Hành trình nhỏ của chúng ta ✨</div>
+  <div class="timeline" id="timeline">
+    <div class="timeline-item" data-delay="800">
+      <div class="timeline-dot">🎮</div>
+      <div class="timeline-content">
+        <div class="date">02/03/2026</div>
+        <div class="desc">Chúng ta gặp nhau trong Liên Quân</div>
+      </div>
+    </div>
+    <div class="timeline-item" data-delay="2200">
+      <div class="timeline-dot">📱</div>
+      <div class="timeline-content">
+        <div class="date">02/03/2026 – 20:00</div>
+        <div class="desc">Chúng ta kết bạn Zalo</div>
+      </div>
+    </div>
+    <div class="timeline-item" data-delay="3600">
+      <div class="timeline-dot">💬</div>
+      <div class="timeline-content">
+        <div class="date">02/03 → 08/03/2026</div>
+        <div class="desc">Những cuộc trò chuyện ngày càng nhiều hơn</div>
+      </div>
+    </div>
+    <div class="timeline-item" data-delay="5000">
+      <div class="timeline-dot">🌸</div>
+      <div class="timeline-content">
+        <div class="date">08/03/2026</div>
+        <div class="desc">Trang web này được tạo ra dành riêng cho em</div>
+      </div>
+    </div>
+  </div>
+  <button class="btn" data-delay="6800" onclick="goScene(12)" style="margin-top: 25px;">Tiếp tục →</button>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 12 — MÓN QUÀ NGOÀI ĐỜI ===== -->
+<!-- ======================================================== -->
+<div class="scene" id="scene12">
+  <div class="scene-content">
+    <div class="fade-text" data-delay="0">Nhưng thật ra...</div>
+    <div class="fade-text" data-delay="1500">trang web này</div>
+    <div class="fade-text" data-delay="3000">không phải là món quà duy nhất</div>
+    <div class="fade-text" data-delay="4500">Anh đã chuẩn bị</div>
+    <div class="fade-text" data-delay="6000">một món quà nhỏ</div>
+    <div class="fade-text" data-delay="7500">và nó đang trên đường</div>
+    <div class="fade-text" data-delay="9000" style="font-size: clamp(1.15rem, 3.8vw, 1.35rem);">đến với em 🎁</div>
+    <div class="fade-text" data-delay="11000">Hy vọng khi em nhận được</div>
+    <div class="fade-text" data-delay="12500">em sẽ mỉm cười một chút 😊</div>
+    <div class="fade-text" data-delay="14500" style="margin-top: 20px;">Nhấn để mở quà nhé 🎁</div>
+    <button class="btn btn-pink gift-box-btn" data-delay="16000" onclick="openGiftBox(this)" style="margin-top: 10px; font-size: 2.5rem; padding: 20px 30px;">🎁</button>
+    <div class="gift-reveal" id="giftReveal" style="display:none; margin-top: 15px;">
+      <div class="fade-text" data-delay="0" style="font-size: 2rem;">💐 💖 🌸</div>
+      <div class="fade-text" data-delay="1200" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem);">Món quà nhỏ này dành cho em</div>
+      <button class="btn btn-dark" data-delay="2500" onclick="goScene(13)" style="margin-top: 15px;">💌 Mở thư cuối →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 13 — THƯ CUỐI ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene13">
+  <div class="letter-box" data-delay="800" id="letterBox">
+    <h2>Gửi Lê Anh Thư 🌸</h2>
+    <p>Anh không giỏi nói những lời quá hoa mỹ.</p>
+    <p>Nhưng nếu có một điều anh chắc chắn, thì đó là việc quen được em là một điều khá dễ thương trong cuộc sống của anh.</p>
+    <p>Hy vọng sau này chúng ta sẽ còn có thêm nhiều trận game, nhiều câu chuyện, và nhiều lần cười cùng nhau hơn nữa.</p>
+    <p style="text-align: center; font-size: clamp(1.15rem, 4vw, 1.4rem); margin-top: 22px; color: #c2185b;">Happy Women's Day ❤️</p>
+    <div class="sign">— Văn Luận 💖</div>
+  </div>
+  <button class="btn btn-dark" data-delay="3500" onclick="replay()" style="margin-top: 22px;">🔄 Xem lại từ đầu</button>
+  <button class="btn btn-pink" data-delay="5000" onclick="goScene(14)" style="margin-top: 10px;">💌 Nhấn vào đây nếu em muốn biết một bí mật nữa</button>
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ===== SCENE 14 — BÍ MẬT CUỐI ===== -->
+<!-- ======================================================== -->
+<div class="scene center-content" id="scene14">
+  <div class="fade-text" data-delay="500" style="font-size: clamp(1.2rem, 4vw, 1.6rem);">Thật ra...</div>
+  <div class="fade-text" data-delay="2500" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem);">có một điều</div>
+  <div class="fade-text" data-delay="4200" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem);">anh muốn nói với em</div>
+  <div class="fade-text" data-delay="6000" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem);">từ rất lâu rồi</div>
+  <div class="fade-text" data-delay="8000" style="font-size: clamp(1.1rem, 3.5vw, 1.3rem);">nhưng chưa bao giờ dám nói</div>
+  <div class="fade-text" data-delay="10500" style="font-size: clamp(1.15rem, 3.8vw, 1.4rem);">cho đến hôm nay...</div>
+  <div class="big-text" data-delay="13000" id="secretText">Anh thích em ❤️</div>
+  <div class="fade-text" data-delay="16000" style="font-size: clamp(1rem, 3.2vw, 1.2rem); margin-top: 16px;">Đó là bí mật lớn nhất</div>
+  <div class="fade-text" data-delay="18000" style="font-size: clamp(1rem, 3.2vw, 1.2rem);">mà anh muốn gửi tới em</div>
+  <div class="fade-text" data-delay="20000" style="font-size: clamp(1.1rem, 3.5vw, 1.35rem);">trong ngày 8/3 này 🌸</div>
+  <button class="btn" data-delay="22500" onclick="replay()" style="margin-top: 25px;">🔄 Xem lại từ đầu</button>
+</div>
+
+
+<!-- Audio -->
+<audio id="bgMusic" loop preload="auto">
+  <!-- 🔽 THAY NHẠC NỀN CỦA BẠN VÀO ĐÂY -->
+  <source src="In Love.mp3" type="audio/mpeg">
+</audio>
+<button class="audio-btn" id="audioBtn" onclick="toggleMusic()" title="Bật/Tắt nhạc">🔇</button>
+
+<!-- Bear Couple -->
+<div class="bear-couple" id="bearCouple">
+  <span class="bear-heart">💕</span>
+  🧸🧸
+</div>
+
+
+<!-- ======================================================== -->
+<!-- ======================= JAVASCRIPT ====================== -->
+<!-- ======================================================== -->
+<script>
+// ======================= GLOBAL STATE =======================
+let currentScene = -1;
+const totalScenes = 15; // scene 0..14
+let isTransitioning = false;
+let musicPlaying = false;
+let miniGameInterval = null;
+let flowerInterval = null;
+let miniHeartInterval = null;
+
+// ======================= PRELOADER =======================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const preloader = document.getElementById('preloader');
+    preloader.style.opacity = '0';
+    setTimeout(() => {
+      preloader.style.display = 'none';
+      goScene(0);
+    }, 1200);
+  }, 2200);
+});
+
+// ======================= NAV DOTS =======================
+(function createNavDots() {
+  const nav = document.getElementById('navDots');
+  for (let i = 0; i < totalScenes; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot';
+    dot.dataset.scene = i;
+    dot.onclick = () => { if (!isTransitioning) goScene(i); };
+    nav.appendChild(dot);
+  }
+})();
+
+function updateProgress() {
+  const pct = ((currentScene + 1) / totalScenes) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentScene);
+  });
+}
+
+// ======================= SCENE MANAGEMENT =======================
+function goScene(n) {
+  if (isTransitioning || n === currentScene || n < 0 || n >= totalScenes) return;
+  isTransitioning = true;
+
+  cleanupSceneEffects();
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+
+  currentScene = n;
+  updateProgress();
+
+  const delay = (currentScene === 0 && n === 0) ? 0 : 700;
+  setTimeout(() => {
+    const scene = document.getElementById('scene' + n);
+    scene.classList.add('active');
+    scene.scrollTop = 0;
+    activateScene(n);
+    isTransitioning = false;
+  }, delay);
+}
+
+function cleanupSceneEffects() {
+  stopParticles(); stopPetals(); stopStars();
+  stopFloatingHearts(); stopFlowers(); stopMiniHearts();
+  clearInterval(miniGameInterval); miniGameInterval = null;
+}
+
+function activateScene(n) {
+  const scene = document.getElementById('scene' + n);
+
+  // Activate fade texts with data-delay
+  scene.querySelectorAll('.fade-text[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    const delay = parseInt(el.dataset.delay);
+    setTimeout(() => {
+      el.classList.add('visible');
+      miniSparkle(el);
+      setTimeout(() => autoScrollScene(scene), 200);
+    }, delay);
+  });
+
+  // Activate big texts
+  scene.querySelectorAll('.big-text[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => {
+      el.classList.add('visible');
+      miniSparkle(el, true);
+    }, parseInt(el.dataset.delay));
+  });
+
+  // Activate buttons
+  scene.querySelectorAll('.btn[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => el.classList.add('visible'), parseInt(el.dataset.delay));
+  });
+
+  // Activate timeline items
+  scene.querySelectorAll('.timeline-item[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => el.classList.add('visible'), parseInt(el.dataset.delay));
+  });
+
+  // Activate letter box
+  scene.querySelectorAll('.letter-box[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => el.classList.add('visible'), parseInt(el.dataset.delay));
+  });
+
+  // Activate polaroid photos
+  scene.querySelectorAll('.polaroid[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => el.classList.add('visible'), parseInt(el.dataset.delay));
+  });
+
+  // Activate memory title
+  scene.querySelectorAll('.memory-title[data-delay]').forEach(el => {
+    el.classList.remove('visible');
+    setTimeout(() => el.classList.add('visible'), parseInt(el.dataset.delay));
+  });
+
+  // Scene-specific effects
+  switch(n) {
+    case 0:
+      startStars();
+      break;
+    case 1:
+      startScene1();
+      startParticles();
+      startMiniHearts();
+      break;
+    case 2:
+      startPetals(28);
+      startFlowers();
+      setTimeout(() => triggerHeartExplosion(18), 15200);
+      break;
+    case 3:
+      startStars();
+      break;
+    case 4:
+      startStars();
+      startMiniHearts();
+      break;
+    case 5:
+      startPetals(25);
+      startFlowers();
+      setTimeout(() => triggerHeartExplosion(14), 26200);
+      break;
+    case 6:
+      startStars();
+      setTimeout(() => {
+        triggerHeartExplosion(40);
+        startFloatingHearts();
+      }, 5200);
+      break;
+    case 7:
+      // Photo gallery scene
+      startPetals(20);
+      startFlowers();
+      break;
+    case 8:
+      startPetals(55);
+      startFlowers();
+      break;
+    case 9:
+      startStars();
+      startMiniHearts();
+      break;
+    case 10:
+      startStars();
+      startMiniGame();
+      break;
+    case 11:
+      startStars();
+      break;
+    case 12:
+      startPetals(30);
+      startFlowers();
+      break;
+    case 13:
+      startPetals(50);
+      startFlowers();
+      startFloatingHearts();
+      break;
+    case 14:
+      startStars();
+      startFloatingHearts();
+      setTimeout(() => triggerHeartExplosion(50), 13200);
+      break;
+  }
+}
+
+// Auto scroll scene to bottom of visible content
+function autoScrollScene(scene) {
+  const visibleEls = scene.querySelectorAll('.fade-text.visible, .big-text.visible, .timeline-item.visible');
+  if (visibleEls.length === 0) return;
+  const last = visibleEls[visibleEls.length - 1];
+  const rect = last.getBoundingClientRect();
+  if (rect.bottom > window.innerHeight - 80) {
+    scene.scrollTo({ top: scene.scrollTop + rect.bottom - window.innerHeight + 120, behavior: 'smooth' });
+  }
+}
+
+// ======================= SCENE 1: TYPING =======================
+function startScene1() {
+  const texts = [
+    { text: "Hey...", delay: 500 },
+    { text: "\n\n", delay: 0 },
+    { text: "Có lẽ em sẽ hơi bất ngờ", delay: 1400 },
+    { text: "\nkhi mở trang web này", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "Vì thật ra...", delay: 1300 },
+    { text: "\nanh đã âm thầm làm nó", delay: 900 },
+    { text: "\ntrong một khoảng thời gian khá lâu", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "Chỉ để gửi tới", delay: 1300 },
+    { text: "\nmột người rất đặc biệt", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "Một người mà anh đã tình cờ gặp", delay: 1400 },
+    { text: "\ntrong một trận game rất bình thường", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "Và từ đó...", delay: 1400 },
+    { text: "\nngười đó", delay: 800 },
+    { text: "\nđã trở thành một người khá đặc biệt", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "Tên của người đó là...", delay: 1500 },
+    { text: "\n\nLê Anh Thư 🌸", delay: 1400 },
+    { text: "\n\n", delay: 0 },
+    { text: "Và nếu em đang đọc đến đây...", delay: 1400 },
+    { text: "\nthì anh muốn nói rằng", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "Đúng vậy", delay: 1200 },
+    { text: "\n", delay: 200 },
+    { text: "người anh đang nói tới", delay: 900 },
+    { text: "\n\n", delay: 0 },
+    { text: "là em đó 👉", delay: 1500 },
+    { text: "\n\n", delay: 0 },
+    { text: "Trang web nhỏ này", delay: 1200 },
+    { text: "\nđược tạo ra", delay: 800 },
+    { text: "\nchỉ để gửi tới em", delay: 900 },
+    { text: "\nmột vài lời nhân ngày 8/3 ❤️", delay: 900 }
+  ];
+
+  const typingEl = document.getElementById('typingText1');
+  typingEl.textContent = '';
+  let totalDelay = 0;
+  let fullText = '';
+
+  texts.forEach(item => {
+    totalDelay += item.delay;
+    const startDelay = totalDelay;
+    const chars = item.text.split('');
+    chars.forEach((char, i) => {
+      totalDelay += 38;
+      setTimeout(() => {
+        fullText += char;
+        typingEl.textContent = fullText;
+        const scene = document.getElementById('scene1');
+        scene.scrollTop = scene.scrollHeight;
+      }, startDelay + i * 38);
+    });
+  });
+
+  // Show button
+  setTimeout(() => {
+    document.getElementById('btnOpen').classList.add('visible');
+  }, totalDelay + 800);
+
+  // Heart explosion when name appears
+  let nameDelay = 0, d = 0;
+  for (const item of texts) {
+    d += item.delay + item.text.length * 38;
+    if (item.text.includes('Lê Anh Thư')) { nameDelay = d; break; }
+  }
+  setTimeout(() => triggerHeartExplosion(16), nameDelay);
+}
+
+// ======================= OPEN MESSAGE =======================
+function openMessage() {
+  tryPlayMusic();
+  const zoom = document.getElementById('heartZoom');
+  const heart = zoom.querySelector('.heart-shape');
+  zoom.classList.add('active');
+  setTimeout(() => heart.classList.add('zoomed'), 100);
+  setTimeout(() => {
+    zoom.classList.remove('active');
+    heart.classList.remove('zoomed');
+    goScene(2);
+  }, 2000);
+}
+
+// ======================= MINI GAME =======================
+function startMiniGame() {
+  const heart = document.getElementById('catchHeart');
+  const msg = document.getElementById('catchMsg');
+  msg.classList.remove('visible');
+  heart.style.display = 'block';
+
+  function moveHeart() {
+    const area = document.getElementById('miniGameArea');
+    if (!area) return;
+    heart.style.left = Math.random() * (area.clientWidth - 45) + 'px';
+    heart.style.top = Math.random() * (area.clientHeight - 45) + 'px';
+  }
+  moveHeart();
+  miniGameInterval = setInterval(moveHeart, 850);
+}
+
+function catchTheHeart() {
+  clearInterval(miniGameInterval);
+  document.getElementById('catchHeart').style.display = 'none';
+  document.getElementById('catchMsg').classList.add('visible');
+  triggerHeartExplosion(22);
+}
+
+// ======================= REPLAY =======================
+function replay(){
+  cleanupSceneEffects();
+  currentScene = -1;
+  goScene(0);
+}
+
+// ======================= MINI SPARKLE =======================
+function miniSparkle(el, big){
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const container = document.createElement('div');
+  container.className = 'sparkle-burst';
+  container.style.left = cx + 'px';
+  container.style.top = cy + 'px';
+  document.body.appendChild(container);
+  const emojis = ['✨','💖','🌸','💕','⭐','💗','🩷','🎀'];
+  const count = big ? 10 : 5;
+  for(let i = 0; i < count; i++){
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const angle = (Math.PI*2*i)/count + (Math.random()-0.5)*0.5;
+    const dist = 30 + Math.random()*(big?120:60);
+    s.style.setProperty('--sx', Math.cos(angle)*dist+'px');
+    s.style.setProperty('--sy', Math.sin(angle)*dist+'px');
+    s.style.fontSize = (8+Math.random()*(big?14:8))+'px';
+    s.style.animationDelay = Math.random()*0.2+'s';
+    container.appendChild(s);
+  }
+  setTimeout(()=>container.remove(), 1500);
+}
+
+// ======================= GIFT BOX =======================
+function openGiftBox(btn){
+  btn.style.display='none';
+  triggerHeartExplosion(30);
+  const reveal=document.getElementById('giftReveal');
+  reveal.style.display='block';
+  reveal.querySelectorAll('.fade-text[data-delay]').forEach(el=>{
+    el.classList.remove('visible');
+    setTimeout(()=>el.classList.add('visible'),parseInt(el.dataset.delay));
+  });
+  reveal.querySelectorAll('.btn[data-delay]').forEach(el=>{
+    el.classList.remove('visible');
+    setTimeout(()=>el.classList.add('visible'),parseInt(el.dataset.delay));
+  });
+}
+
+// ======================= HEART EXPLOSION =======================
+function triggerHeartExplosion(count) {
+
+  count = count || 28;
+
+  const container = document.createElement('div');
+  container.className = 'heart-explosion';
+
+  document.body.appendChild(container);
+
+  const emojis = ['❤️','💖','💕','💗','💓','💞'];
+
+  for(let i=0;i<count;i++){
+
+    const heart = document.createElement('div');
+    heart.className = 'heart-particle';
+
+    heart.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+
+    const angle = Math.random()*Math.PI*2;
+    const distance = 120 + Math.random()*220;
+
+    const tx = Math.cos(angle)*distance;
+    const ty = Math.sin(angle)*distance;
+
+    heart.style.setProperty('--tx', tx+'px');
+    heart.style.setProperty('--ty', ty+'px');
+
+    heart.style.fontSize = (14 + Math.random()*22) + 'px';
+
+    container.appendChild(heart);
+  }
+
+  setTimeout(()=>{
+    container.remove();
+  },2200);
+}
+
+// ======================= PARTICLE CANVAS =======================
+let particleCtx, particles = [], particleAnimId;
+function startParticles() {
+  const c = document.getElementById('particleCanvas');
+  c.width = innerWidth; c.height = innerHeight;
+  particleCtx = c.getContext('2d');
+  particles = [];
+  for (let i = 0; i < 45; i++) {
+    particles.push({
+      x: Math.random()*c.width, y: Math.random()*c.height,
+      size: Math.random()*2.2+0.6,
+      sx: (Math.random()-0.5)*0.35, sy: (Math.random()-0.5)*0.35,
+      op: Math.random()*0.35+0.12, pulse: Math.random()*Math.PI*2
+    });
+  }
+  (function anim() {
+    particleCtx.clearRect(0,0,c.width,c.height);
+    particles.forEach(p => {
+      p.x+=p.sx; p.y+=p.sy; p.pulse+=0.018;
+      if(p.x<0)p.x=c.width; if(p.x>c.width)p.x=0;
+      if(p.y<0)p.y=c.height; if(p.y>c.height)p.y=0;
+      const o=p.op*(0.5+0.5*Math.sin(p.pulse));
+      particleCtx.beginPath();
+      particleCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      particleCtx.fillStyle=`rgba(248,187,208,${o})`;
+      particleCtx.fill();
+      particleCtx.beginPath();
+      particleCtx.arc(p.x,p.y,p.size*3,0,Math.PI*2);
+      particleCtx.fillStyle=`rgba(244,143,177,${o*0.12})`;
+      particleCtx.fill();
+    });
+    particleAnimId=requestAnimationFrame(anim);
+  })();
+}
+function stopParticles() {
+  cancelAnimationFrame(particleAnimId);
+  const c=document.getElementById('particleCanvas');
+  if(c&&c.getContext)c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+// ======================= PETAL CANVAS =======================
+let petalCtx, petals = [], petalAnimId;
+function startPetals(count) {
+  count = count || 28;
+  const c = document.getElementById('petalCanvas');
+  c.width=innerWidth; c.height=innerHeight;
+  petalCtx=c.getContext('2d');
+  petals=[];
+  const colors=['#ffcdd2','#f8bbd0','#fce4ec','#f48fb1','#ffb7c5','#ffc1cc'];
+  for(let i=0;i<count;i++){
+    petals.push({
+      x:Math.random()*c.width, y:Math.random()*c.height-c.height,
+      size:Math.random()*9+4, sy:Math.random()*1+0.35,
+      sx:Math.random()*0.6-0.3, rot:Math.random()*360,
+      rs:(Math.random()-0.5)*1.6, op:Math.random()*0.3+0.18,
+      color:colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+  (function anim(){
+    petalCtx.clearRect(0,0,c.width,c.height);
+    petals.forEach(p=>{
+      p.y+=p.sy; p.x+=p.sx+Math.sin(p.y*0.007)*0.35;
+      p.rot+=p.rs;
+      if(p.y>c.height+20){p.y=-20;p.x=Math.random()*c.width;}
+      petalCtx.save();
+      petalCtx.translate(p.x,p.y);
+      petalCtx.rotate(p.rot*Math.PI/180);
+      petalCtx.globalAlpha=p.op;
+      petalCtx.fillStyle=p.color;
+      petalCtx.beginPath();
+      petalCtx.moveTo(0,0);
+      petalCtx.bezierCurveTo(p.size/2,-p.size/2,p.size,0,0,p.size);
+      petalCtx.bezierCurveTo(-p.size,0,-p.size/2,-p.size/2,0,0);
+      petalCtx.fill();
+      petalCtx.restore();
+    });
+    petalAnimId=requestAnimationFrame(anim);
+  })();
+}
+function stopPetals(){
+  cancelAnimationFrame(petalAnimId);
+  const c=document.getElementById('petalCanvas');
+  if(c&&c.getContext)c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+// ======================= STAR CANVAS =======================
+let starCtx, stars=[], starAnimId;
+function startStars(){
+  const c=document.getElementById('starCanvas');
+  c.width=innerWidth;c.height=innerHeight;
+  starCtx=c.getContext('2d');
+  stars=[];
+  for(let i=0;i<110;i++){
+    stars.push({
+      x:Math.random()*c.width,y:Math.random()*c.height,
+      size:Math.random()*2+0.3,
+      tw:Math.random()*Math.PI*2,ts:Math.random()*0.028+0.007
+    });
+  }
+  (function anim(){
+    starCtx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.tw+=s.ts;
+      const b=0.2+0.8*Math.abs(Math.sin(s.tw));
+      starCtx.beginPath();
+      starCtx.arc(s.x,s.y,s.size,0,Math.PI*2);
+      starCtx.fillStyle=`rgba(255,255,255,${b})`;
+      starCtx.fill();
+      if(s.size>1.2){
+        starCtx.beginPath();
+        starCtx.arc(s.x,s.y,s.size*2.5,0,Math.PI*2);
+        starCtx.fillStyle=`rgba(220,215,255,${b*0.07})`;
+        starCtx.fill();
+      }
+    });
+    starAnimId=requestAnimationFrame(anim);
+  })();
+}
+function stopStars(){
+  cancelAnimationFrame(starAnimId);
+  const c=document.getElementById('starCanvas');
+  if(c&&c.getContext)c.getContext('2d').clearRect(0,0,c.width,c.height);
+}
+
+// ======================= FLOATING HEARTS =======================
+let floatingHeartInterval;
+function startFloatingHearts(){
+  clearInterval(floatingHeartInterval);
+  const emojis=['❤️','💖','💕','💗','💓','🌹','💝','✨','🌸'];
+  floatingHeartInterval=setInterval(()=>{
+    const h=document.createElement('div');
+    h.className='mini-heart';
+    h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left=Math.random()*100+'vw';
+    h.style.bottom='-20px';
+    h.style.fontSize=(11+Math.random()*13)+'px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),7000);
+  },350);
+}
+function stopFloatingHearts(){clearInterval(floatingHeartInterval);}
+
+// ======================= MINI HEARTS =======================
+function startMiniHearts(){
+  clearInterval(miniHeartInterval);
+  miniHeartInterval=setInterval(()=>{
+    const h=document.createElement('div');
+    h.className='mini-heart';
+    h.textContent='💖';
+    h.style.left=Math.random()*100+'vw';
+    h.style.bottom='-20px';
+    h.style.fontSize=(8+Math.random()*9)+'px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),7000);
+  },1800);
+}
+function stopMiniHearts(){clearInterval(miniHeartInterval);miniHeartInterval=null;}
+
+// ======================= FALLING FLOWERS =======================
+function startFlowers(){
+
+  flowerInterval=setInterval(()=>{
+
+    const flower=document.createElement("div");
+
+    flower.className="flower";
+    flower.innerHTML="🌸";
+
+    flower.style.left=Math.random()*100+"vw";
+    flower.style.fontSize=(14+Math.random()*18)+"px";
+
+    flower.style.animationDuration=(5+Math.random()*5)+"s";
+
+    document.body.appendChild(flower);
+
+    setTimeout(()=>{
+      flower.remove();
+    },10000);
+
+  },500);
+
+}
+
+function stopFlowers(){
+  clearInterval(flowerInterval);
+}
+
+// ======================= MUSIC =======================
+function tryPlayMusic(){
+
+  const audio=document.getElementById("bgMusic");
+
+  if(!musicPlaying){
+
+    audio.volume=0.6;
+
+    audio.play().then(()=>{
+      musicPlaying=true;
+      document.getElementById("audioBtn").textContent="🔊";
+    }).catch(()=>{});
+
+  }
+}
+
+function toggleMusic(){
+
+  const audio=document.getElementById("bgMusic");
+
+  if(musicPlaying){
+    audio.pause();
+    musicPlaying=false;
+    document.getElementById("audioBtn").textContent="🔇";
+  }else{
+    audio.play();
+    musicPlaying=true;
+    document.getElementById("audioBtn").textContent="🔊";
+  }
+}
+
+// ======================= RESIZE =======================
+window.addEventListener('resize',()=>{
+  ['particleCanvas','petalCanvas','starCanvas','heartCanvas'].forEach(id=>{
+    const c=document.getElementById(id);
+    c.width=innerWidth;c.height=innerHeight;
+  });
+});
+
+// ======================= KEYBOARD =======================
+document.addEventListener('keydown',e=>{
+  if(isTransitioning)return;
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){
+    e.preventDefault();
+    if(currentScene<totalScenes-1)goScene(currentScene+1);
+  }
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){
+    e.preventDefault();
+    if(currentScene>0)goScene(currentScene-1);
+  }
+});
+
+// ======================= TOUCH SWIPE =======================
+let touchStartY=0;
+document.addEventListener('touchstart',e=>{touchStartY=e.touches[0].clientY;});
+document.addEventListener('touchend',e=>{
+  if(isTransitioning)return;
+  const diff=touchStartY-e.changedTouches[0].clientY;
+  if(Math.abs(diff)>55){
+    if(diff>0&&currentScene<totalScenes-1)goScene(currentScene+1);
+    if(diff<0&&currentScene>0)goScene(currentScene-1);
+  }
+});
+</script>
+</body>
+</html>
